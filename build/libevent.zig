@@ -36,6 +36,7 @@ pub fn add(
         \\HOST="$5"
         \\NAME="$6"
         \\WORK="$ROOT/zig-out/libevent-build-$NAME"
+        \\OPENSSL="$ROOT/zig-out/openssl-$NAME"
         \\
         \\rm -rf "$WORK" "$STAGE"
         \\mkdir -p "$WORK" "$STAGE"
@@ -44,7 +45,9 @@ pub fn add(
         \\
         \\ACLOCAL=true AUTOMAKE=true AUTOCONF=true \
         \\CC="$CC" AR="$AR" RANLIB="$RANLIB" \
-        \\CFLAGS="-O2 -fPIC" \
+        \\CPPFLAGS="-I$OPENSSL/include" \
+        \\CFLAGS="-O2 -fPIC -I$OPENSSL/include" \
+        \\LDFLAGS="-L$OPENSSL/lib" \
         \\./configure \
         \\    --host="$HOST" \
         \\    --disable-shared \
@@ -52,8 +55,8 @@ pub fn add(
         \\    --disable-samples \
         \\    --disable-libevent-regress \
         \\    --disable-debug-mode \
+        \\    --with-openssl="$OPENSSL" \
         \\    --prefix="$STAGE"
-        \\
         \\make -j4
         \\make install
         \\

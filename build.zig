@@ -58,6 +58,10 @@ pub fn build(b: *std.Build) void {
         ndk_root,
     );
 
+    libevent_artifact.install.step.dependOn(
+        &openssl_artifact.install.step,
+    );
+
     const tor_artifact = tor.add(
         b,
         target,
