@@ -1,0 +1,95 @@
+name: Zig Format Check
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fmt:
+    name: Check and fix Zig formatting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Check and generate fixes
+        id: fmt
+        shell: bash
+        run: |
+          set -uo pipefail
+
+          mapfile -d '' -t files < <(git ls-files -z -- '*.zig')
+
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No Zig files found."
+            exit 1
+          fi
+
+          bad_files=()
+
+          echo "Checking ${#files[@]} Zig files..."
+
+          for file in "${files[@]}"; do
+            if ! zig fmt --check "$file" >/dev/null 2>&1; then
+              bad_files+=("$file")
+            fi
+          done
+
+          if [ "${#bad_files[@]}" -eq 0 ]; then
+            echo "## Zig formatting" >> "$GITHUB_STEP_SUMMARY"
+            echo "All files are correctly formatted." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          echo "## Formatting problems found" >> "$GITHUB_STEP_SUMMARY"
+          echo "The following files need correction:" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "${bad_files[@]}" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Running zig fmt on affected files..."
+
+          if ! zig fmt "${bad_files[@]}"; then
+            echo "Formatting failed. Check the logs."
+            exit 1
+          fi
+
+          git diff --no-ext-diff -- "${bad_files[@]}" > zig-fmt-fix.patch
+
+          if [ ! -s zig-fmt-fix.patch ]; then
+            echo "No formatting diff was generated."
+            exit 1
+          fi
+
+          echo "### Generated correction diff" >> "$GITHUB_STEP_SUMMARY"
+          echo '```diff' >> "$GITHUB_STEP_SUMMARY"
+          cat zig-fmt-fix.patch >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          echo "### Result" >> "$GITHUB_STEP_SUMMARY"
+          echo "Patch generated successfully. Apply it locally." >> "$GITHUB_STEP_SUMMARY"
+
+          exit 1
+
+      - name: Upload formatting patch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zig-fmt-fix
+          path: zig-fmt-fix.patch
+          retention-days: 7
+          if-no-files-found: ignore
+
