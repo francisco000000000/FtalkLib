@@ -1,0 +1,120 @@
+
+name: Build and Release FtalkLib
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            target: x86_64-linux-gnu
+            ndk: false
+          - name: android-aarch64
+            target: aarch64-linux-android
+            ndk: true
+          - name: android-arm
+            target: arm-linux-androideabi
+            ndk: true
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+          use-cache: true
+
+      - name: Install Android NDK
+        if: matrix.ndk
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r28
+
+      - name: Build libraries
+        shell: bash
+        run: |
+          if [[ "${{ matrix.ndk }}" == "true" ]]; then
+            zig build -Dtarget=${{ matrix.target }} \
+              -Dndk="${ANDROID_NDK_HOME}" --summary all
+          else
+            zig build -Dtarget=${{ matrix.target }} --summary all
+          fi
+
+      - name: Package libraries and headers
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          arch="${{ matrix.name }}"
+          package="FtalkLib-${arch}"
+
+          mkdir -p "dist/${package}"
+
+          for component in openssl zlib xz zstd libevent tor codec2; do
+            source="zig-out/${component}-${arch}"
+
+            test -d "$source"
+
+            mkdir -p "dist/${package}/${component}"
+            cp -a "$source/include" "dist/${package}/${component}/"
+            cp -a "$source/lib" "dist/${package}/${component}/"
+          done
+
+          tar -czf "dist/${package}.tar.gz" \
+            -C dist "$package"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FtalkLib-${{ matrix.name }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate release metadata
+        id: metadata
+        shell: bash
+        run: |
+          echo "tag=build-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "title=build_$(date -u -Iminutes)_UTC_${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.metadata.outputs.tag }}" \
+            dist/*.tar.gz \
+            --title "${{ steps.metadata.outputs.title }}" \
+            --notes "Automated FtalkLib build.
+
+          Commit: ${GITHUB_SHA}
+          UTC: $(date -u -Iseconds)"
