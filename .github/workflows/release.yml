@@ -107,6 +107,9 @@ jobs:
           echo "tag=build-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
           echo "title=build_$(date -u -Iminutes)_UTC_${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
