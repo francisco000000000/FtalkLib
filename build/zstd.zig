@@ -66,7 +66,7 @@ pub fn add(
     else
         "linux-x86_64";
 
-    const stage_subdir = b.fmt("prebuilt/{s}", .{name});
+    const stage_subdir = b.fmt("prebuilt/{s}/zstd", .{name});
 
     const lib = b.addLibrary(.{
         .name = "zstd",

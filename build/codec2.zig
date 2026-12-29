@@ -49,7 +49,7 @@ pub fn add(
     else
         "linux-x86_64";
 
-    const stage_subdir = b.fmt("prebuilt/{s}", .{name});
+    const stage_subdir = b.fmt("prebuilt/{s}/codec2", .{name});
 
     const gen_cb_exe = b.addExecutable(.{
         .name = "generate_codebook",

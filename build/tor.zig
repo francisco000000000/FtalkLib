@@ -208,7 +208,7 @@ pub fn add(
     const install = b.addInstallDirectory(.{
         .source_dir = b.path(stage_path),
         .install_dir = .prefix,
-        .install_subdir = b.fmt("prebuilt/{s}", .{name}),
+        .install_subdir = b.fmt("prebuilt/{s}/tor", .{name}),
     });
     install.step.dependOn(&stage_files.step);
 

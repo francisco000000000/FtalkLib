@@ -57,26 +57,23 @@ jobs:
 
       - name: Package libraries and headers
         shell: bash
-        run: |
-          set -euo pipefail
+          run: |
+            set -euo pipefail
+            arch="${{ matrix.name }}"
+            package="FtalkLib-${arch}"
+            mkdir -p "dist/${package}"
 
-          arch="${{ matrix.name }}"
-          package="FtalkLib-${arch}"
+            for component in openssl zlib xz zstd libevent tor codec2 lua ogg vorbis opus; do
+              source="zig-out/prebuilt/${arch}/${component}"
+              test -d "$source/include"
+              test -d "$source/lib"
 
-          mkdir -p "dist/${package}"
+              mkdir -p "dist/${package}/${component}"
+              cp -a "$source/include" "dist/${package}/${component}/"
+              cp -a "$source/lib" "dist/${package}/${component}/"
+            done
 
-          for component in openssl zlib xz zstd libevent tor codec2; do
-            source="zig-out/${component}-${arch}"
-
-            test -d "$source"
-
-            mkdir -p "dist/${package}/${component}"
-            cp -a "$source/include" "dist/${package}/${component}/"
-            cp -a "$source/lib" "dist/${package}/${component}/"
-          done
-
-          tar -czf "dist/${package}.tar.gz" \
-            -C dist "$package"
+            tar -czf "dist/${package}.tar.gz" -C dist "$package"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
