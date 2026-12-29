@@ -50,6 +50,7 @@ pub fn add(
         \\    --disable-shared \
         \\    --enable-static \
         \\    --disable-doc \
+        \\    --disable-nls \
         \\    --disable-xz \
         \\    --disable-xzdec \
         \\    --disable-lzmadec \
