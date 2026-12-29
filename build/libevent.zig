@@ -25,7 +25,7 @@ pub fn add(
     });
 
     const build = b.addSystemCommand(&.{ "sh", "-c" });
-    build.step.dependOn(&openssl_artifact.install.step);
+    build.step.dependOn(openssl_artifact.install);
 
     build.addArg(
         \\set -eu
@@ -80,6 +80,6 @@ pub fn add(
 
     return .{
         .stage = b.path(stage_path),
-        .install = install,
+        .install = &install.step,
     };
 }

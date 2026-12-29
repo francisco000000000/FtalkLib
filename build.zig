@@ -34,12 +34,12 @@ pub fn build(b: *std.Build) void {
     const codec2_artifact = codec2.add(b, target, codec2_source, ndk_root);
     //Installs
     const install = b.getInstallStep();
-    install.dependOn(&lua_artifact.install.step);
-    install.dependOn(&openssl_artifact.install.step);
-    install.dependOn(&zlib_artifact.install.step);
-    install.dependOn(&xz_artifact.install.step);
-    install.dependOn(&zstd_artifact.install.step);
-    install.dependOn(&libevent_artifact.install.step);
-    install.dependOn(&tor_artifact.install.step);
-    install.dependOn(&codec2_artifact.install.step);
+    install.dependOn(lua_artifact.install);
+    install.dependOn(openssl_artifact.install);
+    install.dependOn(zlib_artifact.install);
+    install.dependOn(xz_artifact.install);
+    install.dependOn(zstd_artifact.install);
+    install.dependOn(libevent_artifact.install);
+    install.dependOn(tor_artifact.install);
+    install.dependOn(codec2_artifact.install);
 }

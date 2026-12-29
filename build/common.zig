@@ -2,7 +2,8 @@ const std = @import("std");
 
 pub const Artifact = struct {
     stage: std.Build.LazyPath,
-    install: *std.Build.Step.InstallDir,
+    install: *std.Build.Step,
+    compile: ?*std.Build.Step.Compile = null,
 };
 
 pub fn expandRange(b: *std.Build, pattern: []const u8) []const []const u8 {

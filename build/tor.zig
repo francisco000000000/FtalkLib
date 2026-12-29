@@ -170,11 +170,11 @@ pub fn add(
     );
 
     configure.step.dependOn(&autogen.step);
-    configure.step.dependOn(&openssl.install.step);
-    configure.step.dependOn(&zlib.install.step);
-    configure.step.dependOn(&xz.install.step);
-    configure.step.dependOn(&zstd.install.step);
-    configure.step.dependOn(&libevent.install.step);
+    configure.step.dependOn(openssl.install);
+    configure.step.dependOn(zlib.install);
+    configure.step.dependOn(xz.install);
+    configure.step.dependOn(zstd.install);
+    configure.step.dependOn(libevent.install);
 
     const make = b.addSystemCommand(&.{
         "sh",
@@ -217,6 +217,6 @@ pub fn add(
 
     return .{
         .stage = b.path(stage_path),
-        .install = install,
+        .install = &install.step,
     };
 }

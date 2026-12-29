@@ -182,6 +182,6 @@ pub fn add(
 
     return .{
         .stage = b.path(b.fmt("zig-out/{s}", .{stage_subdir})),
-        .install = install_dir,
+        .install = &install_dir.step,
     };
 }

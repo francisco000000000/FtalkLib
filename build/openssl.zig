@@ -111,6 +111,6 @@ pub fn add(
 
     return .{
         .stage = b.path(stage_path),
-        .install = install,
+        .install = &install.step,
     };
 }
