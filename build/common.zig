@@ -4,7 +4,7 @@ pub const Artifact = struct {
     stage: std.Build.LazyPath,
     install: *std.Build.Step.InstallDir,
 };
-    
+
 pub fn expandRange(b: *std.Build, pattern: []const u8) []const []const u8 {
     const open = std.mem.indexOf(u8, pattern, "{") orelse {
         const single = b.allocator.alloc([]const u8, 1) catch @panic("OOM");

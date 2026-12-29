@@ -61,7 +61,6 @@ pub fn add(
     autogen.setEnvironmentVariable("CC", tc.cc);
     autogen.setEnvironmentVariable("CXX", tc.cxx);
 
-
     const configure = b.addSystemCommand(&.{
         "sh",
         "-c",
