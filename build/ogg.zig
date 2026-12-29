@@ -14,8 +14,7 @@ pub fn add(
 ) common.Artifact {
     const tc = common.toolchain(b, target, ndk_root);
     const generated = b.addWriteFiles();
-    const config_types = generated.add(
-        "include/ogg/config_types.h",
+    const config_types = generated.add("include/ogg/config_types.h",
         \\#ifndef __CONFIG_TYPES_H__
         \\#define __CONFIG_TYPES_H__
         \\#include <stdint.h>
