@@ -74,6 +74,11 @@ pub fn add(
         \\    *) echo "Target não suportado: $NAME"; exit 1 ;;
         \\esac
         \\
+        \\echo "===== LIBEVENT OPENSSL CHECK ====="
+        \\echo "OPENSSL=$OPENSSL"
+        \\ls -ld "$OPENSSL" "$OPENSSL/include" "$OPENSSL/lib/pkgconfig"
+        \\ls -l "$OPENSSL/include/openssl/ssl.h"
+        \\ls -l "$OPENSSL/lib/pkgconfig/openssl.pc"
         \\if [ "$NAME" = "linux-x86_64" ]; then
         \\    CC="$CC" AR="$AR" RANLIB="$RANLIB" \
         \\    ./Configure "$TARGET" \
@@ -89,6 +94,8 @@ pub fn add(
         \\
         \\make -j4 CC="$CC" AR="$AR" RANLIB="$RANLIB" CFLAGS="-O2 -fPIC"
         \\make install_sw
+        \\echo "===== OPENSSL INSTALL CHECK ====="
+        \\find "$STAGE" -maxdepth 4 \( -name ssl.h -o -name openssl.pc -o -name libssl.a \) -print
         \\
         \\if [ -d "$STAGE/lib64" ] && [ ! -d "$STAGE/lib" ]; then
         \\    mv "$STAGE/lib64" "$STAGE/lib"
