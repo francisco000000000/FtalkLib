@@ -48,6 +48,7 @@ pub fn add(
         \\CPPFLAGS="-I$OPENSSL/include" \
         \\CFLAGS="-O2 -fPIC -I$OPENSSL/include" \
         \\LDFLAGS="-L$OPENSSL/lib" \
+        \\PKG_CONFIG_PATH="$OPENSSL/lib/pkgconfig" \
         \\./configure \
         \\    --host="$HOST" \
         \\    --disable-shared \
@@ -55,7 +56,6 @@ pub fn add(
         \\    --disable-samples \
         \\    --disable-libevent-regress \
         \\    --disable-debug-mode \
-        \\    --with-openssl="$OPENSSL" \
         \\    --prefix="$STAGE"
         \\make -j4
         \\make install
