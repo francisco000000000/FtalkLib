@@ -2,7 +2,6 @@
 name: Build and Release FtalkLib
 
 on:
-  push:
   workflow_dispatch:
 
 permissions:
