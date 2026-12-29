@@ -1,0 +1,44 @@
+.{
+    .name = .FtalkLib,
+    .version = "0.1.0",
+    .fingerprint = 0x8fb972b45b0bb81f,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{
+        .openssl = .{
+            .url = "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz",
+            .hash = "N-V-__8AANPYQghGhMiTY3bPTrNI2JrkOXNEe7ZpdWtlNiXd",
+        },
+        .zlib = .{
+            .url = "https://zlib.net/zlib-1.4.tar.gz",
+            .hash = "N-V-__8AAH8jNwDPTrkJ1_Rx__jQMDeVEmuPIIHps-wt3xza",
+        },
+        .xz = .{
+            .url = "https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz",
+            .hash = "N-V-__8AACMSxwBDUZHx7h0q93VGlLZXud_96--qBsudqlHV",
+        },
+        .zstd = .{
+            .url = "https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz",
+            .hash = "N-V-__8AAP_3hwAsMAZNjvhm2_nBqi7XVt0yTHe31DHf_cvO",
+        },
+        .libevent = .{
+            .url = "https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz",
+            .hash = "N-V-__8AAD0JSADc71nhpkt0r6dVOndp2Mc2vrTgUn9X2pHy",
+        },
+        .libtor = .{
+            .url = "https://gitlab.torproject.org/tpo/core/tor/-/archive/tor-0.4.9.18/tor-tor-0.4.9.18.tar.gz",
+            .hash = "N-V-__8AAF26FQP9c6Fy7qiqPP2WfsquiXsnsSKNdrtr081j",
+        },
+        .Codec2 = .{
+            .url = "https://github.com/drowe67/codec2/archive/refs/tags/1.3.0.tar.gz",
+            .hash = "N-V-__8AAI7n_wBJySgH48kPU_BZ1Q85F2QRHEgyfffx3YC3",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "build",
+        "patches",
+        "scripts",
+        "prebuilt",
+    },
+}
