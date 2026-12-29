@@ -5,6 +5,7 @@ pub fn add(
     b: *std.Build,
     target: std.Build.ResolvedTarget,
     source: std.Build.LazyPath,
+    openssl_artifact: common.Artifact,
     ndk_root: ?[]const u8,
 ) common.Artifact {
     const tc = common.toolchain(b, target, ndk_root);
@@ -24,6 +25,7 @@ pub fn add(
     });
 
     const build = b.addSystemCommand(&.{ "sh", "-c" });
+    build.step.dependOn(&openssl_artifact.install.step);
 
     build.addArg(
         \\set -eu

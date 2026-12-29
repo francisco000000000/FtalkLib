@@ -51,15 +51,13 @@ pub fn build(b: *std.Build) void {
         zstd_source,
         ndk_root,
     );
+
     const libevent_artifact = libevent.add(
         b,
         target,
         libevent_source,
+        openssl_artifact,
         ndk_root,
-    );
-
-    libevent_artifact.install.step.dependOn(
-        &openssl_artifact.install.step,
     );
 
     const tor_artifact = tor.add(
