@@ -3,8 +3,6 @@ name: Build and Release FtalkLib
 
 on:
   push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
@@ -99,6 +97,24 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
+      - name: Verify release packages
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "===== DOWNLOADED FILES ====="
+          find dist -maxdepth 3 -type f -print
+
+          echo "===== VERIFY PACKAGES ====="
+          for arch in linux-x86_64 android-aarch64 android-arm; do
+            file="dist/FtalkLib-${arch}.tar.gz"
+            if [[ ! -f "$file" ]]; then
+              echo "ERRO: pacote ausente: $file"
+              exit 1
+            fi
+            ls -lh "$file"
+          done
 
       - name: Generate release metadata
         id: metadata
