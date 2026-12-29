@@ -43,6 +43,29 @@ pub fn add(
         \\mkdir -p "$WORK" "$STAGE"
         \\cp -a "$SOURCE/." "$WORK/"
         \\cd "$WORK"
+        \\if [ "$NAME" != "linux-x86_64" ]; then
+        \\    NDK_BIN=$(dirname "$CC")
+        \\    NDK_ROOT=$(realpath "$NDK_BIN/../../../../..")
+        \\    TOOL_BIN="$WORK/ndk-tools"
+        \\    mkdir -p "$TOOL_BIN"
+        \\
+        \\    case "$NAME" in
+        \\        android-aarch64)
+        \\            CROSS=aarch64-linux-android
+        \\            ;;
+        \\        android-arm)
+        \\            CROSS=arm-linux-androideabi
+        \\            ;;
+        \\    esac
+        \\
+        \\    ln -sf "$CC" "$TOOL_BIN/$CROSS-clang"
+        \\    ln -sf "$AR" "$TOOL_BIN/$CROSS-ar"
+        \\    ln -sf "$RANLIB" "$TOOL_BIN/$CROSS-ranlib"
+        \\
+        \\    export ANDROID_NDK_ROOT="$NDK_ROOT"
+        \\    export ANDROID_NDK="$NDK_ROOT"
+        \\    export PATH="$TOOL_BIN:$NDK_BIN:$PATH"
+        \\fi
         \\
         \\case "$NAME" in
         \\    android-aarch64) TARGET=android-arm64 ;;
@@ -51,10 +74,18 @@ pub fn add(
         \\    *) echo "Target não suportado: $NAME"; exit 1 ;;
         \\esac
         \\
-        \\CC="$CC" AR="$AR" RANLIB="$RANLIB" \
-        \\./Configure "$TARGET" \
-        \\    no-shared no-tests no-apps no-ubsan no-asan \
-        \\    -fPIC --prefix="$STAGE" --libdir=lib
+        \\if [ "$NAME" = "linux-x86_64" ]; then
+        \\    CC="$CC" AR="$AR" RANLIB="$RANLIB" \
+        \\    ./Configure "$TARGET" \
+        \\        no-shared no-tests no-apps no-ubsan no-asan \
+        \\        -fPIC --prefix="$STAGE" --libdir=lib
+        \\else
+        \\    CC="$CC" AR="$AR" RANLIB="$RANLIB" \
+        \\    ./Configure "$TARGET" \
+        \\        no-shared no-tests no-apps no-ubsan no-asan \
+        \\        -D__ANDROID_API__=26 \
+        \\        -fPIC --prefix="$STAGE" --libdir=lib
+        \\fi
         \\
         \\make -j4 CC="$CC" AR="$AR" RANLIB="$RANLIB" CFLAGS="-O2 -fPIC"
         \\make install_sw
