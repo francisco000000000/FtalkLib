@@ -90,8 +90,10 @@ jobs:
     name: Publish GitHub Release
     needs: build
     runs-on: ubuntu-24.04
-
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Download packages
         uses: actions/download-artifact@v4
         with:
@@ -103,16 +105,9 @@ jobs:
         run: |
           set -euo pipefail
 
-          echo "===== DOWNLOADED FILES ====="
-          find dist -maxdepth 3 -type f -print
-
-          echo "===== VERIFY PACKAGES ====="
           for arch in linux-x86_64 android-aarch64 android-arm; do
             file="dist/FtalkLib-${arch}.tar.gz"
-            if [[ ! -f "$file" ]]; then
-              echo "ERRO: pacote ausente: $file"
-              exit 1
-            fi
+            test -f "$file"
             ls -lh "$file"
           done
 
@@ -123,17 +118,15 @@ jobs:
           echo "tag=build-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
           echo "title=build_$(date -u -Iminutes)_UTC_${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ steps.metadata.outputs.tag }}" \
-            dist/*.tar.gz \
+            dist/FtalkLib-linux-x86_64.tar.gz \
+            dist/FtalkLib-android-aarch64.tar.gz \
+            dist/FtalkLib-android-arm.tar.gz \
             --title "${{ steps.metadata.outputs.title }}" \
             --notes "Automated FtalkLib build.
-
           Commit: ${GITHUB_SHA}
           UTC: $(date -u -Iseconds)"
