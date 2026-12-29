@@ -1,4 +1,5 @@
 # FtalkLib
+[![Build and Release FtalkLib](https://github.com/francisco000000000/FtalkLib/actions/workflows/release.yml/badge.svg)](https://github.com/francisco000000000/FtalkLib/actions/workflows/release.yml)
 <div align="center">
   <img width="256" src="https://github.com/user-attachments/assets/69f300e0-d98a-4544-8940-7db8ca767ff4" alt="Temporary Ftalk icon">
   <h3><sub>Temporary Ftalk ​​icon</sub></h3>
