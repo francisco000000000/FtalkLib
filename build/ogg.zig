@@ -45,6 +45,7 @@ pub fn add(
             .link_libc = true,
         }),
     });
+    common.setAndroidLibC(b, target, ndk_root, lib);
 
     const c_flags = &[_][]const u8{
         "-std=c99",
@@ -91,7 +92,7 @@ pub fn add(
 
     return .{
         .stage = b.path(b.fmt("zig-out/{s}", .{stage_subdir})),
-        .install = &install_headers.step,
+        .install = &install_config.step,
         .compile = lib,
     };
 }

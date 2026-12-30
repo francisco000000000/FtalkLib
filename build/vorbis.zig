@@ -69,6 +69,7 @@ pub fn add(
         }),
     });
 
+    common.setAndroidLibC(b, target, ndk_root, vorbis);
     vorbis.root_module.addIncludePath(source.path(b, "include"));
     vorbis.root_module.addIncludePath(source.path(b, "lib"));
     vorbis.root_module.addIncludePath(ogg.stage.path(b, "include"));
@@ -91,6 +92,7 @@ pub fn add(
             .link_libc = true,
         }),
     });
+    common.setAndroidLibC(b, target, ndk_root, vorbisenc);
 
     vorbisenc.root_module.addIncludePath(source.path(b, "include"));
     vorbisenc.root_module.addIncludePath(source.path(b, "lib"));
@@ -114,6 +116,7 @@ pub fn add(
             .link_libc = true,
         }),
     });
+    common.setAndroidLibC(b, target, ndk_root, vorbisfile);
 
     vorbisfile.root_module.addIncludePath(source.path(b, "include"));
     vorbisfile.root_module.linkLibrary(vorbis);

@@ -128,6 +128,7 @@ pub fn add(
         }),
     });
 
+    common.setAndroidLibC(b, target, ndk_root, lib);
     const c_flags = &[_][]const u8{
         "-std=gnu11",
         "-O2",
