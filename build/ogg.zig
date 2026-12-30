@@ -54,7 +54,7 @@ pub fn add(
 
     lib.root_module.addIncludePath(source.path(b, "include"));
     lib.root_module.addIncludePath(source.path(b, "src"));
-    lib.root_module.addIncludePath(generated.getDirectory());
+    lib.root_module.addIncludePath(generated.getDirectory().path(b, "include"));
 
     for (ogg_sources) |file| {
         lib.root_module.addCSourceFile(.{

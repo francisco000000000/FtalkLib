@@ -181,6 +181,8 @@ pub fn add(
         "-O2",
         "-fPIC",
         "-DOPUS_BUILD",
+        "-DUSE_ALLOCA",
+        "-DHAVE_ALLOCA_H",
         "-DHAVE_LRINTF",
         "-DPACKAGE_VERSION=\"1.6.1\"",
     };

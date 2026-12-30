@@ -56,6 +56,7 @@ pub fn add(
         "-std=c99",
         "-O2",
         "-fPIC",
+        "-DHAVE_ALLOCA_H",
     };
 
     const vorbis = b.addLibrary(.{
@@ -93,6 +94,7 @@ pub fn add(
 
     vorbisenc.root_module.addIncludePath(source.path(b, "include"));
     vorbisenc.root_module.addIncludePath(source.path(b, "lib"));
+    vorbisenc.root_module.addIncludePath(ogg.stage.path(b, "include"));
     vorbisenc.root_module.linkLibrary(vorbis);
     vorbisenc.root_module.linkLibrary(ogg_compile);
 
@@ -115,6 +117,7 @@ pub fn add(
 
     vorbisfile.root_module.addIncludePath(source.path(b, "include"));
     vorbisfile.root_module.linkLibrary(vorbis);
+    vorbisfile.root_module.addIncludePath(ogg.stage.path(b, "include"));
     vorbisfile.root_module.linkLibrary(ogg_compile);
 
     for (vorbisfile_sources) |file| {
