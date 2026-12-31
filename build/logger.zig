@@ -154,7 +154,7 @@ pub fn main(init: std.process.Init) void {
     const linha = "===================================="; // 36 caracteres
     const largura = linha.len;
 
-    stdout.writeStreamingAll(init.io, linha ++ "\n") catch {};
+    stdout.writeStreamingAll(init.io, "\n" ++ linha ++ "\n") catch {};
 
     if (namecomp.len >= largura) {
         // Se a entrada for maior ou igual à linha, imprime sem espaços
