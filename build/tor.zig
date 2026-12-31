@@ -61,7 +61,6 @@ pub fn add(
     autogen.setEnvironmentVariable("CC", tc.cc);
     autogen.setEnvironmentVariable("CXX", tc.cxx);
 
-
     const configure = common.addLoggedCommand(
         b,
         logger,
@@ -72,7 +71,7 @@ pub fn add(
     configure.addArg("-c");
     configure.addArg("sh");
     configure.addArg(
-            "set -eu; " ++
+        "set -eu; " ++
             "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
             "export RANLIB=\"$PWD/.ftalk-tools/ranlib\"; " ++
             "openssl=\"$1\"; " ++
@@ -105,7 +104,7 @@ pub fn add(
             "export LZMA_LIBS=\"-L$xz/lib -llzma\"; " ++
             "export ZSTD_CFLAGS=\"-I$zstd/include\"; " ++
             "export ZSTD_LIBS=\"-L$zstd/lib -lzstd\"; " ++
-            "exec ./configure \"$@\" \"--prefix=$prefix\"", 
+            "exec ./configure \"$@\" \"--prefix=$prefix\"",
     );
 
     configure.setCwd(.{ .cwd_relative = work_path });
@@ -186,9 +185,9 @@ pub fn add(
     const make = common.addLoggedCommand(b, logger, "Tor make", b.fmt("logs/{s}/tor-make.log", .{name}), "sh");
     make.addArg(
         "set -eu; " ++
-        "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
-        "export RANLIB=\"$PWD/.ftalk-tools/ranlib\"; " ++
-        "exec make -j4 libtor.a",
+            "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
+            "export RANLIB=\"$PWD/.ftalk-tools/ranlib\"; " ++
+            "exec make -j4 libtor.a",
     );
     make.setCwd(.{ .cwd_relative = work_path });
     make.step.dependOn(&configure.step);

@@ -191,4 +191,3 @@ pub fn addLoggedCommand(
     run.addArg(command);
     return run;
 }
-

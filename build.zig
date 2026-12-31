@@ -18,7 +18,6 @@ pub fn build(b: *std.Build) void {
     const ndk_root = b.option([]const u8, "ndk", "Android NDK root");
     const logger = common.addLogger(b);
 
-
     //Sources
     const lua_source = b.dependency("lua", .{}).path(".");
     const ogg_source = b.dependency("libogg", .{}).path(".");
