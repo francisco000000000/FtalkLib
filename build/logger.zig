@@ -18,7 +18,6 @@ fn containsIgnoreCase(haystack: []const u8, needle: []const u8) bool {
     return false;
 }
 
-
 fn classify(line: []const u8) enum { info, warning, err } {
     if (containsIgnoreCase(line, ": fatal error:") or
         containsIgnoreCase(line, ": error:") or
@@ -137,7 +136,7 @@ pub fn main(init: std.process.Init) void {
     const stdout = std.Io.File.stdout();
 
     //stdout.writeStreamingAll(init.io, "\n====================================\n") catch {};
-    
+
     const linha = "===================================="; // 36 caracteres
     const largura = linha.len;
 
@@ -158,7 +157,6 @@ pub fn main(init: std.process.Init) void {
     }
 
     stdout.writeStreamingAll(init.io, "\n" ++ linha ++ "\n") catch {};
-
 
     while (true) {
         const amount = reader.interface.readSliceShort(&buffer) catch break;
