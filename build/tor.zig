@@ -77,7 +77,7 @@ pub fn add(
             "zlib=\"$2\"; " ++
             "xz=\"$3\"; " ++
             "zstd=\"$4\"; " ++
-            "prefix=\"$PWD/../tor-" ++ name ++ "\"; " ++
+            b.fmt("prefix=\"$PWD/../tor-{s}\"; ", .{name}) ++
             "export CPPFLAGS=\"-O2 -fPIC " ++
             "-I$openssl/include " ++
             "-I$libevent/include " ++
