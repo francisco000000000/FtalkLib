@@ -78,11 +78,12 @@ pub fn add(
     configure.addArg(
         "set -eu; " ++
             "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
-            "openssl=\"$0\"; " ++
-            "libevent=\"$1\"; " ++
-            "zlib=\"$2\"; " ++
-            "xz=\"$3\"; " ++
-            "zstd=\"$4\"; " ++
+            "openssl=\"$1\"; " ++
+            "libevent=\"$2\"; " ++
+            "zlib=\"$3\"; " ++
+            "xz=\"$4\"; " ++
+            "zstd=\"$5\"; " ++
+            "shift 5; " ++
             "prefix=\"$PWD/$TOR_PREFIX\"; " ++
             "export CPPFLAGS=\"-O2 -fPIC " ++
             "-I$openssl/include " ++
