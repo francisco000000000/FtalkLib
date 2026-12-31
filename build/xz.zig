@@ -6,6 +6,7 @@ pub fn add(
     target: std.Build.ResolvedTarget,
     source: std.Build.LazyPath,
     ndk_root: ?[]const u8,
+    logger: *std.Build.Step.Compile,
 ) common.Artifact {
     const tc = common.toolchain(b, target, ndk_root);
     const arch = target.result.cpu.arch;
@@ -23,7 +24,8 @@ pub fn add(
         .install_subdir = b.fmt("prebuilt/{s}/xz", .{name}),
     });
 
-    const build = b.addSystemCommand(&.{ "sh", "-c" });
+    const build = common.addLoggedCommand(b, logger, "XZ", b.fmt("logs/{s}/xz.log", .{name}), "sh");
+    build.addArg("-c");
 
     build.addArg(
         \\set -eu

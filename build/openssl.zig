@@ -7,6 +7,7 @@ pub fn add(
     optimize: std.builtin.OptimizeMode,
     source: std.Build.LazyPath,
     ndk_root: ?[]const u8,
+    logger: *std.Build.Step.Compile,
 ) common.Artifact {
     _ = optimize;
 
@@ -26,7 +27,8 @@ pub fn add(
         .install_subdir = b.fmt("prebuilt/{s}/openssl", .{name}),
     });
 
-    const build = b.addSystemCommand(&.{ "sh", "-c" });
+    const build = common.addLoggedCommand(b, logger, "OpenSSL", b.fmt("logs/{s}/openssl.log", .{name}), "sh");
+    build.addArg("-c");
 
     build.addArg(
         \\set -eu

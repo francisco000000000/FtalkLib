@@ -16,6 +16,8 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const ndk_root = b.option([]const u8, "ndk", "Android NDK root");
+    const logger = common.addLogger(b);
+
 
     //Sources
     const lua_source = b.dependency("lua", .{}).path(".");
@@ -34,15 +36,16 @@ pub fn build(b: *std.Build) void {
     const ogg_artifact = ogg.add(b, target, ogg_source, ndk_root);
     const vorbis_artifact = vorbis.add(b, target, vorbis_source, ogg_artifact, ndk_root);
     const opus_artifact = opus.add(b, target, opus_source, ndk_root);
-    const openssl_artifact = openssl.add(b, target, optimize, openssl_source, ndk_root);
-    const zlib_artifact = zlib.add(b, target, zlib_source, ndk_root);
-    const xz_artifact = xz.add(b, target, xz_source, ndk_root);
+    const openssl_artifact = openssl.add(b, target, optimize, openssl_source, ndk_root, logger);
+    const zlib_artifact = zlib.add(b, target, zlib_source, ndk_root, logger);
+    const xz_artifact = xz.add(b, target, xz_source, ndk_root, logger);
     const zstd_artifact = zstd.add(b, target, zstd_source, ndk_root);
-    const libevent_artifact = libevent.add(b, target, libevent_source, openssl_artifact, ndk_root);
-    const tor_artifact = tor.add(b, target, tor_source, openssl_artifact, zlib_artifact, xz_artifact, zstd_artifact, libevent_artifact, ndk_root);
+    const libevent_artifact = libevent.add(b, target, libevent_source, openssl_artifact, ndk_root, logger);
+    const tor_artifact = tor.add(b, target, tor_source, openssl_artifact, zlib_artifact, xz_artifact, zstd_artifact, libevent_artifact, ndk_root, logger);
     const codec2_artifact = codec2.add(b, target, codec2_source, ndk_root);
     //Installs
     const install = b.getInstallStep();
+    install.dependOn(&logger.step);
     install.dependOn(lua_artifact.install);
     install.dependOn(ogg_artifact.install);
     install.dependOn(vorbis_artifact.install);

@@ -73,6 +73,20 @@ pub fn main(init: std.process.Init) void {
     const namecomp = std.mem.span(args[1]);
     const log_path = std.mem.span(args[2]);
 
+    if (std.mem.lastIndexOfScalar(u8, log_path, '/')) |index| {
+        if (index > 0) {
+            std.Io.Dir.cwd().createDirPath(
+                init.io,
+                log_path[0..index],
+            ) catch |err| {
+                std.process.fatal(
+                    "Falha criando diretório de log: {s}",
+                    .{@errorName(err)},
+                );
+            };
+        }
+    }
+
     const log_file = std.Io.Dir.cwd().createFile(
         init.io,
         log_path,

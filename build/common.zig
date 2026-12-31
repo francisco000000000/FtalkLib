@@ -166,3 +166,29 @@ pub fn setAndroidLibC(
         ),
     });
 }
+
+pub fn addLogger(b: *std.Build) *std.Build.Step.Compile {
+    return b.addExecutable(.{
+        .name = "ftalk-logger",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("build/logger.zig"),
+            .target = b.graph.host,
+            .optimize = .ReleaseFast,
+        }),
+    });
+}
+
+pub fn addLoggedCommand(
+    b: *std.Build,
+    logger: *std.Build.Step.Compile,
+    component: []const u8,
+    log_path: []const u8,
+    command: []const u8,
+) *std.Build.Step.Run {
+    const run = b.addRunArtifact(logger);
+    run.addArg(component);
+    run.addArg(log_path);
+    run.addArg(command);
+    return run;
+}
+

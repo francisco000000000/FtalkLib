@@ -11,6 +11,7 @@ pub fn add(
     zstd: common.Artifact,
     libevent: common.Artifact,
     ndk_root: ?[]const u8,
+    logger: *std.Build.Step.Compile,
 ) common.Artifact {
     const tc = common.toolchain(b, target, ndk_root);
     const arch = target.result.cpu.arch;
@@ -42,29 +43,36 @@ pub fn add(
         \\chmod +x .ftalk-tools/ar .ftalk-tools/ranlib
     ;
 
-    const tools = b.addSystemCommand(&.{
-        "sh",
-        "-c",
-        tools_script,
-    });
+    const tools = b.addSystemCommand(&.{ "sh", "-c", tools_script });
     tools.setCwd(.{ .cwd_relative = work_path });
     tools.step.dependOn(&copy.step);
 
-    const autogen = b.addSystemCommand(&.{
+    const autogen = common.addLoggedCommand(
+        b,
+        logger,
+        "Tor autogen",
+        b.fmt("logs/{s}/tor-autogen.log", .{name}),
         "sh",
-        "-c",
-        "exec ./autogen.sh",
-    });
-
+    );
+    autogen.addArg("-c");
+    autogen.addArg("exec ./autogen.sh");
     autogen.setCwd(.{ .cwd_relative = work_path });
     autogen.step.dependOn(&tools.step);
     autogen.setEnvironmentVariable("CC", tc.cc);
     autogen.setEnvironmentVariable("CXX", tc.cxx);
 
-    const configure = b.addSystemCommand(&.{
+
+    const configure = common.addLoggedCommand(
+        b,
+        logger,
+        "Tor configure",
+        b.fmt("logs/{s}/tor-configure.log", .{name}),
         "sh",
-        "-c",
-        "set -eu; " ++
+    );
+    configure.addArg("-c");
+    configure.addArg("sh");
+    configure.addArg(
+            "set -eu; " ++
             "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
             "export RANLIB=\"$PWD/.ftalk-tools/ranlib\"; " ++
             "openssl=\"$1\"; " ++
@@ -97,9 +105,8 @@ pub fn add(
             "export LZMA_LIBS=\"-L$xz/lib -llzma\"; " ++
             "export ZSTD_CFLAGS=\"-I$zstd/include\"; " ++
             "export ZSTD_LIBS=\"-L$zstd/lib -lzstd\"; " ++
-            "exec ./configure \"$@\" \"--prefix=$prefix\"",
-        "sh",
-    });
+            "exec ./configure \"$@\" \"--prefix=$prefix\"", 
+    );
 
     configure.setCwd(.{ .cwd_relative = work_path });
 
@@ -176,14 +183,13 @@ pub fn add(
     configure.step.dependOn(zstd.install);
     configure.step.dependOn(libevent.install);
 
-    const make = b.addSystemCommand(&.{
-        "sh",
-        "-c",
+    const make = common.addLoggedCommand(b, logger, "Tor make", b.fmt("logs/{s}/tor-make.log", .{name}), "sh");
+    make.addArg(
         "set -eu; " ++
-            "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
-            "export RANLIB=\"$PWD/.ftalk-tools/ranlib\"; " ++
-            "exec make -j4 libtor.a",
-    });
+        "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
+        "export RANLIB=\"$PWD/.ftalk-tools/ranlib\"; " ++
+        "exec make -j4 libtor.a",
+    );
     make.setCwd(.{ .cwd_relative = work_path });
     make.step.dependOn(&configure.step);
     make.setEnvironmentVariable("CC", tc.cc);
@@ -196,11 +202,15 @@ pub fn add(
         \\cp "$0/src/feature/api/tor_api.h" "$1/include/"
     ;
 
-    const stage_files = b.addSystemCommand(&.{
+    const stage_files = common.addLoggedCommand(
+        b,
+        logger,
+        "Tor stage",
+        b.fmt("logs/{s}/tor-stage.log", .{name}),
         "sh",
-        "-c",
-        stage_script,
-    });
+    );
+    stage_files.addArg("-c");
+    stage_files.addArg(stage_script);
     stage_files.addDirectoryArg(.{ .cwd_relative = work_path });
     stage_files.addArg(stage_path);
     stage_files.step.dependOn(&make.step);

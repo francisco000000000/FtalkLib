@@ -7,6 +7,7 @@ pub fn add(
     source: std.Build.LazyPath,
     openssl_artifact: common.Artifact,
     ndk_root: ?[]const u8,
+    logger: *std.Build.Step.Compile,
 ) common.Artifact {
     const tc = common.toolchain(b, target, ndk_root);
     const arch = target.result.cpu.arch;
@@ -24,7 +25,8 @@ pub fn add(
         .install_subdir = b.fmt("prebuilt/{s}/libevent", .{name}),
     });
 
-    const build = b.addSystemCommand(&.{ "sh", "-c" });
+    const build = common.addLoggedCommand(b, logger, "Libevent", b.fmt("logs/{s}/libevent.log", .{name}), "sh");
+    build.addArg("-c");
     build.step.dependOn(openssl_artifact.install);
 
     build.addArg(
