@@ -68,6 +68,12 @@ pub fn add(
         b.fmt("logs/{s}/tor-configure.log", .{name}),
         "sh",
     );
+
+    configure.setEnvironmentVariable(
+        "TOR_PREFIX",
+        b.fmt("../tor-{s}", .{name}),
+    );
+    configure.setEnvironmentVariable("CC", tc.cc);
     configure.addArg("-c");
     configure.addArg(
         "set -eu; " ++
@@ -77,7 +83,7 @@ pub fn add(
             "zlib=\"$2\"; " ++
             "xz=\"$3\"; " ++
             "zstd=\"$4\"; " ++
-            b.fmt("prefix=\"$PWD/../tor-{s}\"; ", .{name}) ++
+            "prefix=\"$PWD/$TOR_PREFIX\"; " ++
             "export CPPFLAGS=\"-O2 -fPIC " ++
             "-I$openssl/include " ++
             "-I$libevent/include " ++
