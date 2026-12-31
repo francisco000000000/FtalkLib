@@ -183,6 +183,7 @@ pub fn add(
     configure.step.dependOn(libevent.install);
 
     const make = common.addLoggedCommand(b, logger, "Tor make", b.fmt("logs/{s}/tor-make.log", .{name}), "sh");
+    make.addArg("-c");
     make.addArg(
         "set -eu; " ++
             "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
