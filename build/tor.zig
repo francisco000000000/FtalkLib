@@ -69,18 +69,15 @@ pub fn add(
         "sh",
     );
     configure.addArg("-c");
-    configure.addArg("sh");
     configure.addArg(
         "set -eu; " ++
             "export AR=\"$PWD/.ftalk-tools/ar\"; " ++
-            "export RANLIB=\"$PWD/.ftalk-tools/ranlib\"; " ++
-            "openssl=\"$1\"; " ++
-            "libevent=\"$2\"; " ++
-            "zlib=\"$3\"; " ++
-            "xz=\"$4\"; " ++
-            "zstd=\"$5\"; " ++
-            "prefix=\"$PWD/../tor-linux-x86_64\"; " ++
-            "shift 5; " ++
+            "openssl=\"$0\"; " ++
+            "libevent=\"$1\"; " ++
+            "zlib=\"$2\"; " ++
+            "xz=\"$3\"; " ++
+            "zstd=\"$4\"; " ++
+            "prefix=\"$PWD/../tor-" ++ name ++ "\"; " ++
             "export CPPFLAGS=\"-O2 -fPIC " ++
             "-I$openssl/include " ++
             "-I$libevent/include " ++
@@ -106,6 +103,7 @@ pub fn add(
             "export ZSTD_LIBS=\"-L$zstd/lib -lzstd\"; " ++
             "exec ./configure \"$@\" \"--prefix=$prefix\"",
     );
+    configure.addArg("sh");
 
     configure.setCwd(.{ .cwd_relative = work_path });
 
