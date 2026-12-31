@@ -85,7 +85,7 @@ pub fn add(
         \\    CC="$CC" AR="$AR" RANLIB="$RANLIB" \
         \\    ./Configure "$TARGET" \
         \\        no-shared no-tests no-apps no-ubsan no-asan \
-        \\        -D__ANDROID_API__=26 \
+        \\        -D__ANDROID_API__=26 -Wmacro-redefined \
         \\        -fPIC --prefix="$STAGE" --libdir=lib
         \\fi
         \\
