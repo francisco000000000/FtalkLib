@@ -1,5 +1,5 @@
 # FtalkLib
-[![Build and Release FtalkLib](https://github.com/francisco000000000/FtalkLib/actions/workflows/release.yml/badge.svg)](https://github.com/francisco000000000/FtalkLib/actions/workflows/release.yml)
+[![Build and Release FtalkLib](https://github.com/francisco000000000/FtalkLib/actions/workflows/release.yml/badge.svg)](https://github.com/francisco000000000/FtalkLib/actions/workflows/release.yml) [![Zig Format Check](https://github.com/francisco000000000/FtalkLib/actions/workflows/fmt.yml/badge.svg)](https://github.com/francisco000000000/FtalkLib/actions/workflows/fmt.yml)
 <div align="center">
   <img width="256" src="img/icon_512x512.png" alt="Temporary Ftalk icon">
   <h3><sub>Temporary Ftalk ​​icon</sub></h3>
